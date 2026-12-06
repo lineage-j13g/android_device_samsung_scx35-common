@@ -55,6 +55,7 @@ enum device_variant {
 	T116,
 	T560,
 	T561,
+	J100H,
 	DEVICE_UNSUPPORTED,
 };
 
@@ -86,6 +87,8 @@ device_variant match(std::string bl)
 			return T560;
 	} else if (bl.find("T561") != std::string::npos) {
 			return T561;
+	} else if (bl.find("J100H") != std::string::npos) {
+			return J100H;
 	} else {
 			return DEVICE_UNSUPPORTED;
 	}
@@ -169,6 +172,8 @@ static void set_radio_properties(device_variant variant)
 	case G361H:
 	case G531BT:
 	case G531H:
+	case J100H:
+		/* SM-J100H and SM-J100H/DS share firmware: ask the kernel */
 		if (read_simslot_count() == 1)
 			set_single_sim_properties();
 		else
@@ -251,9 +256,25 @@ void vendor_load_properties()
 			property_override("ro.product.model", "SM-T561");
 			property_override("ro.product.device", "gtel3g");
 			break;
+		case J100H:
+			/* j13g */
+			property_override("ro.product.model", "SM-J100H");
+			property_override("ro.product.device", "j13g");
+			break;
 		default:
 			break;
 	}
 
 	set_radio_properties(variant);
+
+	/*
+	 * j13g's system.prop describes the single-SIM J100H; the Spreadtrum
+	 * RIL stack (phoneserver, rild, modemd) also needs its own SIM count
+	 * on the dual-SIM J100H/DS.
+	 */
+	if (variant == J100H && read_simslot_count() == 2) {
+		property_override("ro.msms.phone_count", "2");
+		property_override("persist.msms.phone_count", "2");
+		property_override("ro.modem.w.count", "2");
+	}
 }
