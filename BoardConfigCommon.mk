@@ -95,6 +95,9 @@ endif
 
 # SELinux policy
 BOARD_SEPOLICY_DIRS += device/samsung/scx35-common/sepolicy
+ifneq ($(TARGET_SCX35_DEVICE_BLOCK_LABELS),true)
+BOARD_SEPOLICY_DIRS += device/samsung/scx35-common/sepolicy/block-t561
+endif
 
 # System properties
 TARGET_SYSTEM_PROP += device/samsung/scx35-common/system.prop
