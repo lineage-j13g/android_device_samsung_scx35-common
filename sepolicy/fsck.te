@@ -1,0 +1,2 @@
+allow fsck efs_block_device:blk_file { open read write getattr setattr ioctl };
+allow fsck prod_block_device:blk_file { open read write getattr setattr ioctl };
