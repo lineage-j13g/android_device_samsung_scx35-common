@@ -24,14 +24,21 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
 # Audio
 PRODUCT_PACKAGES += \
 	audio.r_submix.default \
-	audio_hw.xml \
-	audio_para \
 	audio_effects_vendor.conf \
 	audio_policy.conf \
-	codec_pga.xml \
-	tiny_hw.xml \
 	audio.primary.sc8830 \
 	libaudio-resampler
+
+# Codec/route calibration.  A device whose speaker, earpiece and mics are
+# tuned differently ships its own and sets SCX35_DEVICE_AUDIO_CONFIGS := true
+# (before inheriting this file).
+ifneq ($(SCX35_DEVICE_AUDIO_CONFIGS),true)
+PRODUCT_PACKAGES += \
+	audio_hw.xml \
+	audio_para \
+	codec_pga.xml \
+	tiny_hw.xml
+endif
 
 # Bluetooth
 PRODUCT_PACKAGES += \
@@ -180,8 +187,12 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.sys.sdcardfs=true
 
-# Dalvik heap config
+# Dalvik heap config.  512 MB devices set SCX35_LOW_RAM := true (before
+# inheriting this file) and take their heap and low_ram settings from
+# build/target/product/go_defaults_512.mk instead.
+ifneq ($(SCX35_LOW_RAM),true)
 $(call inherit-product, frameworks/native/build/tablet-7in-hdpi-1024-dalvik-heap.mk)
+endif
 
 # Debug build configuration
 ifneq ($(filter eng userdebug,$(TARGET_BUILD_VARIANT)),)
@@ -193,8 +204,11 @@ PRODUCT_PROPERTY_OVERRIDES += \
 endif
 
 # Memory configuration
+ifneq ($(SCX35_LOW_RAM),true)
 PRODUCT_PROPERTY_OVERRIDES += \
-	ro.config.low_ram=false \
+	ro.config.low_ram=false
+endif
+PRODUCT_PROPERTY_OVERRIDES += \
 	ro.statsd.enable=false
 
 # Keep ART footprint small without inheriting Android Go memory policy.

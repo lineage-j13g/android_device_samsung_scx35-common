@@ -85,8 +85,13 @@ BACKLIGHT_PATH := /sys/class/backlight/panel/brightness
 # Enable dex-preoptimization to speed up first boot sequence
 WITH_DEXPREOPT := true
 WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY := false
+# Low-RAM (Android Go) devices set TARGET_SCX35_LOW_RAM := true before
+# including this file and keep go_defaults' speed-profile compilation,
+# which saves RAM and /system space.
+ifneq ($(TARGET_SCX35_LOW_RAM),true)
 PRODUCT_DEX_PREOPT_BOOT_FLAGS += --compiler-filter=speed
 PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed
+endif
 
 # SELinux policy
 BOARD_SEPOLICY_DIRS += device/samsung/scx35-common/sepolicy
