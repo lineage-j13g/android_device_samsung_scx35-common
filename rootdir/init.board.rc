@@ -25,18 +25,15 @@ on boot
     chmod 660 /dev/ttyS0
     chown bluetooth bluetooth /dev/ttyS0
 
-    chmod 660 /proc/bluetooth/sleep/proto
+    # rfkill0 is the BCM4343 bluetooth rfkill node.
     chmod 660 /sys/class/rfkill/rfkill0/state
     chmod 660 /sys/class/rfkill/rfkill0/type
-    chmod 660 /sys/devices/platform/sprd_wcn.0/pa_enable
     chown bluetooth bluetooth /sys/class/rfkill/rfkill0/state
     chown bluetooth bluetooth /sys/class/rfkill/rfkill0/type
-    chown bluetooth system /proc/bluetooth/sleep/proto
-    chmod 660 /proc/bluetooth/sleep/btwrite
-    chmod 660 /proc/bluetooth/sleep/lpm
-    chown bluetooth bluetooth /sys/devices/platform/sprd_wcn.0/pa_enable
-    chown bluetooth system /proc/bluetooth/sleep/btwrite
-    chown bluetooth system /proc/bluetooth/sleep/lpm
+
+    # /proc/bluetooth/sleep/* (bluesleep) and /sys/devices/platform/sprd_wcn.0
+    # (Spreadtrum WCN combo) have no driver here: this board pairs a BCM4343
+    # with the kernel's own rfkill, so both paths were always absent.
     mkdir /data/misc/wifi 0770 wifi wifi
     mkdir /data/misc/wifi/sockets 0770 wifi wifi
     mkdir /data/misc/wifi/wpa_supplicant 0770 wifi wifi

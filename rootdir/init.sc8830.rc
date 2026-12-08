@@ -12,9 +12,20 @@ on early-init
     # coredump file will not be generated in release version
     write /proc/sys/kernel/core_pattern /dev/null
 
-	chown system system /sys/devices/platform/panel/backlight/panel/brightness
-    chown system system /sys/class/input/event0/device/device/enable
-    chmod 777 /sys/class/input/event0/device/device/enable
+    # The backlight device node is named by the DT on 3.18 (ktd2801-bl), so
+    # go through the stable class symlink instead of /sys/devices/platform/panel.
+    chown system system /sys/class/backlight/panel/brightness
+
+    # Accelerometer/proximity enable.  event0 is not the sensor (it is input0,
+    # the touch panel) and "enable" sits on the input device, not on its
+    # parent, so the old event0/device/device path never resolved.  The
+    # sensors core exports stable symlinks under /sys/class/sensor_event.
+    chown system system /sys/class/sensor_event/symlink/accelerometer_sensor/enable
+    chmod 0664 /sys/class/sensor_event/symlink/accelerometer_sensor/enable
+    chown system system /sys/class/sensor_event/symlink/accelerometer_sensor/poll_delay
+    chmod 0664 /sys/class/sensor_event/symlink/accelerometer_sensor/poll_delay
+    chown system system /sys/class/sensor_event/symlink/proximity_sensor/enable
+    chmod 0664 /sys/class/sensor_event/symlink/proximity_sensor/enable
     mount debugfs /sys/kernel/debug /sys/kernel/debug
 
     # WebView sandbox requires access to atrace trace_marker
@@ -24,7 +35,7 @@ on early-init
 
 on init
     mkdir /productinfo 0771 system system
-    symlink /dev/block/platform/sdio_emmc/by-name/PERSISTENT /dev/block/persistent
+    symlink /dev/block/platform/sprd-sdhci.3/by-name/PERSISTENT /dev/block/persistent
 
     # Support Preload install apks
     mkdir /preload 0771 system system
@@ -112,17 +123,8 @@ on early-boot
     exec -- /system/bin/mknod -m 666 /dev/pipe/mmi.audio.ctrl p
     # Support audio parameter stored
 
-    chmod 660 /proc/cpt/wdtirq
-    chmod 660 /proc/cpt/stop
-    chmod 660 /proc/cpt/start
-    chmod 660 /proc/cpt/modem
-    chmod 660 /proc/cpt/dsp
-
-    chown system root /proc/cpt/wdtirq
-    chown system root /proc/cpt/stop
-    chown system root /proc/cpt/start
-    chown system root /proc/cpt/modem
-    chown system root /proc/cpt/dsp
+    # /proc/cpt (TD-SCDMA) is not created: this SoC builds CONFIG_SIPC_WCDMA
+    # only, so sprd_cproc exports /proc/cpw alone.
 
     chmod 660 /proc/cpw/wdtirq
     chmod 660 /proc/cpw/stop
@@ -138,45 +140,26 @@ on early-boot
     chown system root /proc/cpw/dsp
     chown system root /proc/cpw/mem
 
-    chmod 660 /proc/cpwcn/wdtirq
-    chmod 660 /proc/cpwcn/stop
-    chmod 660 /proc/cpwcn/start
-    chmod 660 /proc/cpwcn/modem
-    chmod 660 /proc/cpwcn/dsp
+    # /proc/cpwcn likewise needs a WCN cproc node, which is not built.
 
-    chown system root /proc/cpwcn/wdtirq
-    chown system root /proc/cpwcn/stop
-    chown system root /proc/cpwcn/start
-    chown system root /proc/cpwcn/modem
-    chown system root /proc/cpwcn/dsp
-
-    chown system root /sys/class/rtcc/rtcc_trigger
 on boot
     chmod 0644 /proc/cmdline
-    chown system system /sys/module/mali/parameters/gpu_freq_cur
+    # Of the mali module params only gpu_cur_freq and gpu_level are built:
+    # CONFIG_MALI400=y sets MALI_ENABLE_GPU_CONTROL_IN_PARAM=0 in the r4p1
+    # Makefile, which compiles out the gpufreq_* ones.
     chown system system /sys/module/mali/parameters/gpu_cur_freq
-    chown system system /sys/module/mali/parameters/gpu_freq_max_limit
-    chown system system /sys/module/mali/parameters/gpufreq_max_limit
-    chown system system /sys/module/mali/parameters/gpu_freq_min_limit
-    chown system system /sys/module/mali/parameters/gpufreq_min_limit
-    chown system system /sys/module/mali/parameters/gpufreq_table
+    chown system system /sys/module/mali/parameters/gpu_level
     chown system system /sys/kernel/debug/mali0/memory_usage
 
     chown system system /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
     chown system system /sys/devices/system/cpu/cpu0/cpufreq/scaling_setspeed
-    chown mediacodec audio /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_freq
-    chown system system /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_enable
-    chown system system /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_upthreshold
-    chown system system /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_downdifferential
-    chown media system /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_request
+    # DDR devfreq (scxx30-dmcfreq) needs CONFIG_PM_DEVFREQ, which is not set.
     chown system system /dev/iq_mem
     chown media system /sys/devices/system/cpu/cpuhotplug/cpu_hotplug_disable
     chown system system /sys/devices/system/cpu/cpuhotplug/cpu_num_min_limit
     chown system system /sys/class/graphics/fb0/blank
 
     chmod 0660 /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
-    chmod 0660 /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_freq
-    chmod 0660 /sys/devices/platform/scxx30-dmcfreq.0/devfreq/scxx30-dmcfreq.0/ondemand/set_enable
     chmod 0660 /sys/devices/system/cpu/cpuhotplug/cpu_num_min_limit
     chmod 0440 /dev/iq_mem
     chmod 0660 /sys/class/graphics/fb0/blank
@@ -275,8 +258,6 @@ on boot
     chown system system /dev/block/mmcblk0
     chmod 0660 /dev/block/mmcblk0
 
-    # change owner of sysrpc/mtest to allow atx/atxd access
-    chown system system /sys/kernel/sysrpc/mtest
 
 # Battery
     chown system radio /sys/class/power_supply/battery/batt_reset_soc
@@ -347,16 +328,8 @@ on boot
 # permissions for cpuonline
     chown radio system /sys/devices/system/cpu/cpu0/online
     chown radio system /sys/devices/system/cpu/cpu1/online
-    chown radio system /sys/devices/system/cpu/cpu2/online
-    chown radio system /sys/devices/system/cpu/cpu3/online
     chmod 0660 /sys/devices/system/cpu/cpu0/online
     chmod 0660 /sys/devices/system/cpu/cpu1/online
-    chmod 0660 /sys/devices/system/cpu/cpu2/online
-    chmod 0660 /sys/devices/system/cpu/cpu3/online
-
-# OTG Test
-    chown system radio /sys/class/host_notify/usb_otg/booster
-    chmod 0664 /sys/class/host_notify/usb_otg/booster
 
 #for efs
     chown radio system /efs
@@ -367,9 +340,11 @@ on boot
     mkdir /persdata 0755 system system
     mkdir /persdata/absolute 0750 system system
 
-    wait /dev/block/platform/sdio_emmc/by-name/persdata
-    check_fs /dev/block/platform/sdio_emmc/by-name/persdata ext4
-    mount ext4 /dev/block/platform/sdio_emmc/by-name/persdata /persdata/absolute nosuid nodev barrier=1
+    # sprd-sdhci.3 is the eMMC on 3.18 (was sdio_emmc on 3.10).  j13g has no
+    # persdata partition, so cap the wait at 1s instead of blocking init for 5.
+    wait /dev/block/platform/sprd-sdhci.3/by-name/persdata 1
+    check_fs /dev/block/platform/sprd-sdhci.3/by-name/persdata ext4
+    mount ext4 /dev/block/platform/sprd-sdhci.3/by-name/persdata /persdata/absolute nosuid nodev barrier=1
 
     chown system system /persdata
     chmod 0755 /persdata 
@@ -401,8 +376,7 @@ on boot
    chmod 0660 /sys/class/rfkill/rfkill0/state
    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/state
    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/type
-   chmod 0660 /proc/bluetooth/sleep/btwrite
-   chown bluetooth system /proc/bluetooth/sleep/btwrite
+   # /proc/bluetooth/sleep/* needs a bluesleep driver, which this tree lacks.
 
 #LCD
     chown system system /sys/class/backlight/panel/brightness
@@ -415,7 +389,6 @@ on boot
     write /proc/sys/net/ipv4/netfilter/ip_conntrack_tcp_be_liberal 1
 
 # Permissions for System Server and daemons.
-    chown system system /sys/devices/platform/panel/backlight/panel/brightness
     write /proc/sys/vm/dirty_writeback_centisecs 500
 
 on charger
