@@ -26,7 +26,6 @@ on early-init
     chmod 0664 /sys/class/sensor_event/symlink/accelerometer_sensor/poll_delay
     chown system system /sys/class/sensor_event/symlink/proximity_sensor/enable
     chmod 0664 /sys/class/sensor_event/symlink/proximity_sensor/enable
-    mount debugfs /sys/kernel/debug /sys/kernel/debug
 
     # WebView sandbox requires access to atrace trace_marker
     chmod 0755 /sys/kernel/debug
@@ -59,7 +58,8 @@ on init
 
 on fs
     mount_all /fstab.sc8830
-    mount pstore pstore /sys/fs/pstore
+    # pstore is already mounted by init.rc's "on init"; mounting it again
+    # only produces an SELinux mounton denial against pstorefs.
     symlink /system/res /res
     symlink /system/bin /bin
 
