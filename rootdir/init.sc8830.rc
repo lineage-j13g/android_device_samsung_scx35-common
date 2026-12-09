@@ -12,7 +12,7 @@ on early-init
     # coredump file will not be generated in release version
     write /proc/sys/kernel/core_pattern /dev/null
 
-    # The backlight device node is named by the DT on 3.18 (ktd2801-bl), so
+    # On j13g the backlight device node is named by the DT (ktd2801-bl), so
     # go through the stable class symlink instead of /sys/devices/platform/panel.
     chown system system /sys/class/backlight/panel/brightness
 
@@ -340,7 +340,7 @@ on boot
     mkdir /persdata 0755 system system
     mkdir /persdata/absolute 0750 system system
 
-    # sprd-sdhci.3 is the eMMC on 3.18 (was sdio_emmc on 3.10).  j13g has no
+    # sprd-sdhci.3 is the j13g eMMC (sdio_emmc on gtel3g).  j13g has no
     # persdata partition, so cap the wait at 1s instead of blocking init for 5.
     wait /dev/block/platform/sprd-sdhci.3/by-name/persdata 1
     check_fs /dev/block/platform/sprd-sdhci.3/by-name/persdata ext4
