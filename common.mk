@@ -183,17 +183,9 @@ PERMISSIONS_XML_FILES := \
 PRODUCT_COPY_FILES += \
 	$(foreach f,$(PERMISSIONS_XML_FILES),$(f):$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/$(notdir $(f)))
 
-# sdcardfs.  A device whose kernel has no (Pie-compatible) sdcardfs sets
-# SCX35_NO_SDCARDFS := true before inheriting this file; the sdcard daemon
-# then serves /storage/emulated over FUSE.  With ro.sys.sdcardfs=true and no
-# sdcardfs in the kernel, sdcard aborts ("failed to sdcardfs_setup").
-ifeq ($(SCX35_NO_SDCARDFS),true)
-PRODUCT_PROPERTY_OVERRIDES += \
-	ro.sys.sdcardfs=false
-else
+# sdcardfs
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.sys.sdcardfs=true
-endif
 
 # Dalvik heap config.  512 MB devices set SCX35_LOW_RAM := true (before
 # inheriting this file) and take their heap and low_ram settings from
