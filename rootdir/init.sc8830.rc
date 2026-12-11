@@ -40,8 +40,6 @@ on early-init
     write /proc/sys/kernel/core_pattern /data/core/%p-%e.core
 
 	chown system system /sys/devices/platform/panel/backlight/panel/brightness
-    chown system system /sys/class/input/event0/device/device/enable
-    chmod 777 /sys/class/input/event0/device/device/enable
     mount debugfs /sys/kernel/debug /sys/kernel/debug
 
     # WebView sandbox requires access to atrace trace_marker
@@ -51,7 +49,8 @@ on early-init
 
 on init
     mkdir /productinfo 0771 system system
-    symlink /dev/block/platform/sdio_emmc/by-name/PERSISTENT /dev/block/persistent
+    # fstab uses the eMMC controller's by-name links.
+    symlink /dev/block/platform/sprd-sdhci.3/by-name/PERSISTENT /dev/block/persistent
 
     # Support Preload install apks
     mkdir /preload 0771 system system
@@ -75,7 +74,6 @@ on init
 
 on fs
     mount_all /fstab.sc8830
-    mount pstore pstore /sys/fs/pstore
     symlink /system/res /res
     symlink /system/bin /bin
 

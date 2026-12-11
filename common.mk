@@ -24,14 +24,16 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
 # Audio
 PRODUCT_PACKAGES += \
 	audio.r_submix.default \
-	audio_hw.xml \
-	audio_para \
 	audio_effects_vendor.conf \
 	audio_policy_configuration.xml \
-	codec_pga.xml \
-	tiny_hw.xml \
 	audio.primary.sc8830 \
 	libaudio-resampler
+
+# J1 vendor blobs provide their own audio_para, codec_pga.xml and tiny_hw.xml.
+PRODUCT_PACKAGES += audio_hw.xml
+ifneq ($(SCX35_DEVICE_AUDIO_CONFIGS),true)
+PRODUCT_PACKAGES += audio_para codec_pga.xml tiny_hw.xml
+endif
 
 # audio_policy_configuration.xml pulls these in with XInclude, so they have
 # to be installed next to it.
@@ -165,8 +167,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # Compile the boot image and system server ahead of time.  Interpreting them
 # is far too slow on a single-core-class SC7730SE, and the RAM saved by
 # quickening does not pay for the jank.
+ifneq ($(SCX35_LOW_RAM),true)
 PRODUCT_DEX_PREOPT_BOOT_FLAGS += --compiler-filter=speed
 PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed
+endif
 
 # HIDL (HAL Interface Definition Language)
 include $(LOCAL_PATH)/hidl.mk
@@ -177,7 +181,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # Permissions
 PERMISSIONS_XML_FILES := \
-	frameworks/native/data/etc/handheld_core_hardware.xml \
 	frameworks/native/data/etc/android.hardware.bluetooth_le.xml \
 	frameworks/native/data/etc/android.hardware.location.gps.xml \
 	frameworks/native/data/etc/android.hardware.wifi.xml \
@@ -190,6 +193,10 @@ PERMISSIONS_XML_FILES := \
 	frameworks/native/data/etc/android.software.midi.xml \
 	packages/wallpapers/LivePicker/android.software.live_wallpaper.xml
 
+ifneq ($(SCX35_LOW_RAM),true)
+PERMISSIONS_XML_FILES += frameworks/native/data/etc/handheld_core_hardware.xml
+endif
+
 PRODUCT_COPY_FILES += \
 	$(foreach f,$(PERMISSIONS_XML_FILES),$(f):$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/$(notdir $(f)))
 
@@ -198,7 +205,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	ro.sys.sdcardfs=true
 
 # Dalvik heap config
+ifneq ($(SCX35_LOW_RAM),true)
 $(call inherit-product, frameworks/native/build/tablet-7in-hdpi-1024-dalvik-heap.mk)
+endif
 
 # Debug build configuration
 ifneq ($(filter eng userdebug,$(TARGET_BUILD_VARIANT)),)
