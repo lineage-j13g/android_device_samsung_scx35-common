@@ -144,13 +144,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PROPERTY_OVERRIDES += \
 	persist.media.treble_omx=false
 
-# ART device props
-#
-# The JIT is off because its code cache wants memfd_create(), which the
-# 3.10 kernel does not implement; system_server takes SIGSEGV/SEGV_ACCERR
-# the first time it tries to write to a JIT region.
+# ART can create a JIT code cache for profiles even with compilation disabled.
+# Linux 3.10 lacks memfd_create(), which ART needs for the system_server cache.
 PRODUCT_PROPERTY_OVERRIDES += \
 	dalvik.vm.usejit=false \
+	dalvik.vm.usejitprofiles=false \
+	dalvik.vm.profilesystemserver=false \
 	dalvik.vm.dex2oat-flags=--no-watch-dog \
 	dalvik.vm.image-dex2oat-filter=quicken \
 	dalvik.vm.dex2oat-filter=quicken \
