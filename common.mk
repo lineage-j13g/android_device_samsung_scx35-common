@@ -109,10 +109,8 @@ PRODUCT_PACKAGES += \
 
 # System init.rc files
 PRODUCT_PACKAGES += \
-	chown_service.rc \
 	gpsd.rc \
 	macloader.rc \
-	set_mac.rc \
 	swap.rc \
 	wpa_supplicant.rc
 
