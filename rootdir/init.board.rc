@@ -14,12 +14,8 @@ on boot
     write /sys/class/gpio/export 167
     write /sys/class/gpio/gpio167/direction out
     write /sys/class/gpio/gpio167/value 1
-    write /sys/class/gpio/export 168
-    write /sys/class/gpio/gpio168/direction out
     chown root system /sys/class/gpio/gpio167/value
     chmod 0664 /sys/class/gpio/gpio167/value
-    chown root system /sys/class/gpio/gpio168/value
-    chmod 0664 /sys/class/gpio/gpio168/value
 # bluetooth
     # UART0 device
     chmod 660 /dev/ttyS0

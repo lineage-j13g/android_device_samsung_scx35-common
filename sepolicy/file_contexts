@@ -66,7 +66,7 @@
 
 /data/system/gps(/\.*.*)?    u:object_r:gps_data_file:s0
 
-/system/vendor/bin/gpsd             u:object_r:gpsd_exec:s0
+/(vendor|system/vendor)/bin/gpsd             u:object_r:gpsd_exec:s0
 
 # GFX
 /dev/mali[0-9]*              u:object_r:gpu_device:s0

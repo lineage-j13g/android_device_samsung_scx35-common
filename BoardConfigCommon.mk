@@ -65,10 +65,6 @@ TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
 # Lights
 TARGET_HAS_BACKLIT_KEYS := false
 
-# Target shims
-TARGET_LD_SHIM_LIBS := \
-	/system/vendor/bin/gpsd|libgps_shim.so
-
 # Init
 TARGET_INIT_VENDOR_LIB := libinit_sec
 

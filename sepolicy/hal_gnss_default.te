@@ -1,0 +1,7 @@
+# The stock HIDL 1.0 service opens /dev/vndbinder during initialization.
+allow hal_gnss_default vndbinder_device:chr_file rw_file_perms;
+
+# The Broadcom HAL and gpsd communicate through named pipes in this directory.
+allow hal_gnss_default gps_data_file:dir rw_dir_perms;
+allow hal_gnss_default gps_data_file:fifo_file create_file_perms;
+allow hal_gnss_default gps_data_file:file r_file_perms;
