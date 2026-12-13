@@ -13,10 +13,13 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
 	android.hardware.broadcastradio@1.0-impl
 
-# Camera
+# Camera: HAL1 through LineageOS's legacy provider and device 1.0
+# (hardware/lineage/interfaces camera/*-legacy). The AOSP 2.4 provider of
+# Android 12 no longer opens HAL1 modules.
 PRODUCT_PACKAGES += \
-	android.hardware.camera.provider@2.4-impl \
-	android.hardware.camera.provider@2.4-service
+	android.hardware.camera.provider@2.4-impl-legacy \
+	android.hardware.camera.provider@2.4-service \
+	camera.device@1.0-impl-legacy
 
 # GPS
 PRODUCT_PACKAGES += \
