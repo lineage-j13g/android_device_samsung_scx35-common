@@ -1,6 +1,3 @@
-set_prop(rild, ctl_rildaemon_prop);
-set_prop(rild, ctl_engpc_prop);
-set_prop(rild, system_prop);
 
 allow rild radio_block_device:blk_file { open read write };
 allow rild radio_data_file:dir { write remove_name add_name };
@@ -16,9 +13,9 @@ allow rild sysfs_restart_cpc:file { open read write };
 allow rild sysfs_dynamic_pclk:file { open read write };
 
 allow rild proc_cpw:dir { open search };
-allow rild proc_cpw:file { read write open ioctl };
+allow rild proc_cpw:file { read write open };
 allow rild proc_cpt:dir { open search };
-allow rild proc_cpt:file { read write open ioctl };
+allow rild proc_cpt:file { read write open };
 
 allow rild storage_file:dir { search open };
 allow rild storage_file:file { open read write setattr getattr};

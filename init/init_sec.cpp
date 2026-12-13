@@ -36,7 +36,6 @@
 
 #include <android-base/properties.h>
 #include "vendor_init.h"
-#include "property_service.h"
 
 using namespace android::base;
 

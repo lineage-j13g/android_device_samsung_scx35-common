@@ -78,9 +78,7 @@ PRODUCT_COPY_FILES += \
 	$(foreach f,$(MEDIA_XML_CONFIGS),$(f):$(TARGET_COPY_OUT_VENDOR)/etc/$(notdir $(f)))
 
 PRODUCT_COPY_FILES += \
-	$(LOCAL_PATH)/system/etc/init/android.hardware.media.omx@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.media.omx@1.0-service.rc \
-    $(LOCAL_PATH)/system/etc/init/android.hardware.sensors@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.sensors@1.0-service.rc \
-	$(LOCAL_PATH)/system/etc/init/mediaserver.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/mediaserver.rc
+    $(LOCAL_PATH)/system/etc/init/android.hardware.sensors@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/zz-scx35-sensors.rc
 
 
 # Common compatibility libraries
@@ -111,7 +109,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
 	gpsd.rc \
 	macloader.rc \
-	swap.rc \
 	wpa_supplicant.rc
 
 # Rootdir files
@@ -144,22 +141,19 @@ PRODUCT_PACKAGES += \
 PRODUCT_PROPERTY_OVERRIDES += \
 	persist.media.treble_omx=false
 
-# ART can create a JIT code cache for profiles even with compilation disabled.
-# Linux 3.10 lacks memfd_create(), which ART needs for the system_server cache.
+# ART: the 3.10 kernels now provide memfd_create(), so ART can keep a JIT code
+# cache again. JIT plus profiles lets bg-dexopt compile what apps really use
+# (speed-profile), which is much smoother than running quickened code forever.
 PRODUCT_PROPERTY_OVERRIDES += \
-	dalvik.vm.usejit=false \
-	dalvik.vm.usejitprofiles=false \
-	dalvik.vm.profilesystemserver=false \
+	dalvik.vm.usejit=true \
+	dalvik.vm.usejitprofiles=true \
 	dalvik.vm.dex2oat-flags=--no-watch-dog \
-	dalvik.vm.image-dex2oat-filter=quicken \
-	dalvik.vm.dex2oat-filter=quicken \
-	pm.dexopt.first-boot=quicken \
-	pm.dexopt.boot=verify \
+	pm.dexopt.first-boot=verify \
+	pm.dexopt.boot-after-ota=verify \
 	pm.dexopt.install=speed-profile \
 	pm.dexopt.bg-dexopt=speed-profile \
-	pm.dexopt.ab-ota=quicken \
 	pm.dexopt.inactive=verify \
-	pm.dexopt.shared=quicken
+	pm.dexopt.shared=speed
 
 # Compile the boot image and system server ahead of time.  Interpreting them
 # is far too slow on a single-core-class SC7730SE, and the RAM saved by
@@ -187,8 +181,7 @@ PERMISSIONS_XML_FILES := \
 	frameworks/native/data/etc/android.hardware.usb.accessory.xml \
 	frameworks/native/data/etc/android.hardware.camera.autofocus.xml \
 	frameworks/native/data/etc/android.hardware.camera.front.xml \
-	frameworks/native/data/etc/android.software.midi.xml \
-	packages/wallpapers/LivePicker/android.software.live_wallpaper.xml
+	frameworks/native/data/etc/android.software.midi.xml
 
 ifneq ($(SCX35_LOW_RAM),true)
 PERMISSIONS_XML_FILES += frameworks/native/data/etc/handheld_core_hardware.xml
@@ -215,9 +208,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	persist.sys.usb.config=mtp,adb
 endif
 
-# Memory configuration
+# Memory configuration. Devices with 512 MB set SCX35_LOW_RAM and inherit
+# go_defaults_512.mk themselves.
+ifneq ($(SCX35_LOW_RAM),true)
 PRODUCT_PROPERTY_OVERRIDES += \
-	ro.config.low_ram=true \
+	ro.config.low_ram=false
+endif
+PRODUCT_PROPERTY_OVERRIDES += \
 	ro.statsd.enable=false
 
 # Keep ART footprint small without inheriting Android Go memory policy.

@@ -88,12 +88,6 @@ on fs
 on charger
 	write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor "powersave"
 
-service charger /sbin/sprd_charger
-    class charger
-    group log
-    critical
-    seclabel u:r:healthd:s0
-
 on post-fs
     # A failed schedtune mount can leave an empty mount directory.
     rmdir /dev/stune
@@ -421,7 +415,7 @@ on boot
 
 # permissions for bluetooth.
    setprop ro.bt.bdaddr_path "/efs/bluetooth/bt_addr"
-   chown bluetooth bluetooth /efs/bluetooth/bt_addr
+   chown bluetooth bluetooth ${ro.bt.bdaddr_path}
    symlink /system/etc/bluetooth /etc/bluetooth
    mkdir /efs/bluetooth 0775 radio system
    mkdir /data/misc 01771 system misc

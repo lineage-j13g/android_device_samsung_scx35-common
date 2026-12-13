@@ -23,7 +23,7 @@ cc_library_static {
 
     srcs: ["init_sec.cpp"],
 
-    // vendor_init.h and property_service.h live next to init itself.
+    // vendor_init.h lives next to init itself.
     include_dirs: ["system/core/init"],
 
     shared_libs: ["libbase"],
