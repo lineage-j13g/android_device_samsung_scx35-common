@@ -38,8 +38,6 @@ PRODUCT_PACKAGES += \
 	bluetooth.default \
 	libbt-vendor
 
-PRODUCT_COPY_FILES += \
-	$(LOCAL_PATH)/system/etc/init/android.hardware.bluetooth@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.bluetooth@1.0-service.rc \
 
 # Codecs
 PRODUCT_PACKAGES += \
@@ -70,9 +68,7 @@ PRODUCT_COPY_FILES += \
 	$(foreach f,$(MEDIA_XML_CONFIGS),$(f):$(TARGET_COPY_OUT_VENDOR)/etc/$(notdir $(f)))
 
 PRODUCT_COPY_FILES += \
-	$(LOCAL_PATH)/system/etc/init/android.hardware.media.omx@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.media.omx@1.0-service.rc \
-    $(LOCAL_PATH)/system/etc/init/android.hardware.sensors@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.sensors@1.0-service.rc \
-	$(LOCAL_PATH)/system/etc/init/mediaserver.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/mediaserver.rc
+    $(LOCAL_PATH)/system/etc/init/android.hardware.sensors@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/zz-gtelwifi-sensors.rc
 
 
 # Common compatibility libraries
@@ -105,7 +101,6 @@ PRODUCT_PACKAGES += \
 	gpsd.rc \
 	macloader.rc \
 	set_mac.rc \
-	swap.rc \
 	wpa_supplicant.rc
 
 # Rootdir files
@@ -170,8 +165,7 @@ PERMISSIONS_XML_FILES := \
 	frameworks/native/data/etc/android.hardware.usb.accessory.xml \
 	frameworks/native/data/etc/android.hardware.camera.autofocus.xml \
 	frameworks/native/data/etc/android.hardware.camera.front.xml \
-	frameworks/native/data/etc/android.software.midi.xml \
-	packages/wallpapers/LivePicker/android.software.live_wallpaper.xml
+	frameworks/native/data/etc/android.software.midi.xml
 
 PRODUCT_COPY_FILES += \
 	$(foreach f,$(PERMISSIONS_XML_FILES),$(f):$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/$(notdir $(f)))

@@ -1,7 +1,6 @@
 import /init.board.rc
 import /init.sc8830.usb.rc
 import /init.wifi.rc
-import /swap.rc
 
 on early-init
     mount debugfs debugfs /sys/kernel/debug
@@ -62,12 +61,6 @@ on fs
 
 on charger
 	write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor "powersave"
-
-service charger /sbin/sprd_charger
-    class charger
-    group log
-    critical
-    seclabel u:r:healthd:s0
 
 on post-fs
     # Legacy SPRD composer asks for binderized allocator synchronously.
@@ -362,20 +355,6 @@ on boot
     chown radio system /efs
     chmod 0771 /efs
 
-#For Absolute Persistence Partition 
-
-    mkdir /persdata 0755 system system
-    mkdir /persdata/absolute 0750 system system
-
-    wait /dev/block/platform/sdio_emmc/by-name/persdata
-    check_fs /dev/block/platform/sdio_emmc/by-name/persdata ext4
-    mount ext4 /dev/block/platform/sdio_emmc/by-name/persdata /persdata/absolute nosuid nodev barrier=1
-
-    chown system system /persdata
-    chmod 0755 /persdata 
-    chown system system /persdata/absolute
-    chmod 0750 /persdata/absolute
-
 # Broadcom GPS
     mkdir /data/system 0771 system system
     chown system system /data/system
@@ -389,7 +368,7 @@ on boot
 
 # permissions for bluetooth.
    setprop ro.bt.bdaddr_path "/efs/bluetooth/bt_addr"
-   chown bluetooth net_bt_stack ro.bt.bdaddr_path
+   chown bluetooth bluetooth ${ro.bt.bdaddr_path}
    symlink /system/etc/bluetooth /etc/bluetooth
    mkdir /efs/bluetooth 0775 radio system
    mkdir /data/misc 01771 system misc

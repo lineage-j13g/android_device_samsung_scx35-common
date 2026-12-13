@@ -2,8 +2,6 @@ type engpc, domain;
 type engpc_exec, exec_type, file_type;
 init_daemon_domain(engpc);
 
-set_prop(engpc, radio_prop);
-set_prop(engpc, ctl_rildaemon_prop);
 
 allow engpc gadget_serial_device:chr_file { open read write ioctl };
 allow engpc serial_device:chr_file { open read write ioctl };

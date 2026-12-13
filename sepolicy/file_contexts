@@ -37,7 +37,6 @@
 /system/vendor/bin/ext_kill.sh      u:object_r:rild_exec:s0
 /system/vendor/bin/ext_symlink.sh   u:object_r:rild_exec:s0
 
-/data/misc/radio(/.*)?       u:object_r:radio_data_file:s0
 
 # Block labeling
 /dev/block/mmcblk0p1         u:object_r:radio_block_device:s0

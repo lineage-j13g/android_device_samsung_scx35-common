@@ -3,7 +3,7 @@ allow wpa init:unix_dgram_socket { read write };
 allow wpa devpts:chr_file { read write };
 #allow wpa log_device:chr_file { write };
 
-allow wpa wpa_socket:unix_dgram_socket { read write getopt ioctl };
+allow wpa wpa_socket:unix_dgram_socket { read write getopt };
 
 allow wpa_socket system_app:unix_dgram_socket sendto;
 allow wpa_socket system_server:unix_dgram_socket sendto;

@@ -69,24 +69,13 @@ TARGET_HAS_BACKLIT_KEYS := false
 TARGET_LD_SHIM_LIBS := \
 	/system/vendor/bin/gpsd|libgps_shim.so
 
-# Init
-TARGET_INIT_VENDOR_LIB := libinit_sec
-
 # GPS
 TARGET_SPECIFIC_HEADER_PATH := device/samsung/scx35-common/include
-
-# healthd
-BOARD_HAL_STATIC_LIBRARIES := libhealthd.sc8830
 
 # Charger
 BOARD_CHARGER_ENABLE_SUSPEND := false
 BACKLIGHT_PATH := /sys/class/backlight/panel/brightness
 
-# Enable dex-preoptimization to speed up first boot sequence
-WITH_DEXPREOPT := true
-WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY := false
-PRODUCT_DEX_PREOPT_BOOT_FLAGS += --compiler-filter=speed
-PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed
 
 # SELinux policy
 BOARD_SEPOLICY_DIRS += device/samsung/scx35-common/sepolicy
