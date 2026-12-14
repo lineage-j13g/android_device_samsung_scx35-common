@@ -119,6 +119,10 @@ PRODUCT_PACKAGES += \
 	init.sc8830.usb.rc \
 	ueventd.sc8830.rc
 
+# Recovery: blocking FunctionFS transport for adbd and sideload.
+PRODUCT_COPY_FILES += \
+	$(LOCAL_PATH)/rootdir/init.recovery.sc8830.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.sc8830.rc
+
 # Lights
 PRODUCT_PACKAGES += \
 	lights.sc8830

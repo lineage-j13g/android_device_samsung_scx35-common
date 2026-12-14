@@ -1,0 +1,11 @@
+# Recovery init for SCX35 devices (imported as /init.recovery.${ro.hardware}.rc).
+
+on init
+    # Kernel 3.10 FunctionFS has no AIO support: adbd and the sideload
+    # daemon must use the blocking FunctionFS transport, as in Android
+    # (init.sc8830.usb.rc).
+    setprop sys.usb.ffs.aio_compat true
+
+on fs
+    write /sys/class/android_usb/android0/iManufacturer Samsung
+    write /sys/class/android_usb/android0/iSerial ${ro.serialno}
