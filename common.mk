@@ -152,8 +152,14 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	pm.dexopt.boot-after-ota=verify \
 	pm.dexopt.install=speed-profile \
 	pm.dexopt.bg-dexopt=speed-profile \
-	pm.dexopt.inactive=verify \
+	pm.dexopt.inactive=verify
+
+# Go devices get pm.dexopt.shared from go_defaults_common.prop, and Android 12
+# rejects a second, different value for the same property.
+ifneq ($(SCX35_LOW_RAM),true)
+PRODUCT_PROPERTY_OVERRIDES += \
 	pm.dexopt.shared=speed
+endif
 
 # Compile the boot image and system server ahead of time.  Interpreting them
 # is far too slow on a single-core-class SC7730SE, and the RAM saved by
