@@ -4,6 +4,10 @@ LOCAL_PATH := $(call my-dir)
 DTBTOOL := $(HOST_OUT_EXECUTABLES)/dtbToolCM$(HOST_EXECUTABLE_SUFFIX)
 INSTALLED_DTIMAGE_TARGET := $(PRODUCT_OUT)/dt.img
 
+ifeq ($(BOARD_BUILD_SYSTEM_ROOT_IMAGE),true)
+BOARD_MKBOOTIMG_ARGS += --ramdisk $(INSTALLED_RAMDISK_TARGET)
+endif
+
 ifneq ($(TARGET_KERNEL_ARCH),)
 KERNEL_ARCH := $(TARGET_KERNEL_ARCH)
 else
@@ -24,10 +28,11 @@ $(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_FILES) $(INSTAL
 	$(hide) $(call assert-max-image-size,$@,$(BOARD_BOOTIMAGE_PARTITION_SIZE),raw)
 	@echo -e ${CL_CYN}"Made boot image: $@"${CL_RST}
 
-## Let Android 10 assemble the recovery ramdisk and pack its DT image.
+## Let Android 11 assemble the recovery image (with --dt from
+## BOARD_KERNEL_SEPARATED_DT), then add the Samsung footer.
 $(INSTALLED_RECOVERYIMAGE_TARGET): $(MKBOOTIMG) $(INSTALLED_DTIMAGE_TARGET) \
         $(recovery_ramdisk) \
         $(recovery_kernel)
-	$(hide) $(call build-recoveryimage-target,$@)
+	$(hide) $(call build-recoveryimage-target,$@,$(recovery_kernel))
 	$(hide) printf "SEANDROIDENFORCE\n" >> $@
 	$(hide) $(call assert-max-image-size,$@,$(BOARD_RECOVERYIMAGE_PARTITION_SIZE),raw)

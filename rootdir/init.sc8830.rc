@@ -14,29 +14,8 @@ on early-init
     setrlimit 4 0 unlimited
 
     # coredump file will not be generated in release version
-    # Never point core_pattern at /dev/null.  fs/coredump.c on this kernel does
-    #
-    #     (void) sys_unlink((const char __user *)cn.corename);
-    #     cprm.file = filp_open(cn.corename,
-    #                           O_CREAT | 2 | O_NOFOLLOW | O_LARGEFILE | O_EXCL,
-    #                           0600);
-    #
-    # so the very first core dump anywhere in the system *deletes the /dev/null
-    # character device* and replaces it with a root-owned 0600 regular file
-    # (which then grows by the size of every subsequent dump, in tmpfs, on a
-    # 1.5 GB device).
-    #
-    # From that point on every open("/dev/null") from a non-root process fails
-    # with EACCES.  The worst victim is bionic's crash handler:
-    # debuggerd_dispatch_pseudothread() closes all fds and must reopen
-    # /dev/null as fd 0, and on failure calls
-    # fatal_errno("failed to open /dev/null") -- so it aborts the process it
-    # was only supposed to take a stack dump of.  That is what killed
-    # surfaceflinger during a Watchdog ANR dump.
-    #
-    # Point it at a directory that does not exist: filp_open() then fails with
-    # ENOENT and the dump is skipped harmlessly.  mkdir /data/core to collect
-    # real core dumps.
+    # Never point core_pattern at /dev/null.  fs/coredump.c on this kernel unlinks
+    # the existing file before opening it, which replaces /dev/null with a regular file!
     write /proc/sys/kernel/core_pattern /data/core/%p-%e.core
 
 	chown system system /sys/devices/platform/panel/backlight/panel/brightness
@@ -86,13 +65,22 @@ on fs
     chmod 660 /dev/fb0
 
 on charger
-	write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor "powersave"
+    symlink /system/res /res
+    symlink /system/bin /bin
+    chmod 0660 /dev/graphics/fb0
+    chmod 0660 /dev/fb0
+    chown system system /sys/class/backlight/panel/brightness
+    chmod 0664 /sys/class/backlight/panel/brightness
+    chown system system /sys/devices/platform/panel/backlight/panel/brightness
+    chmod 0664 /sys/devices/platform/panel/backlight/panel/brightness
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor "powersave"
 
-service charger /sbin/sprd_charger
+service charger /system/bin/sprd_charger
     class charger
-    group log
+    user root
+    group root system graphics input wakelock log
     critical
-    seclabel u:r:healthd:s0
+    seclabel u:r:charger:s0
 
 on post-fs
     # A failed schedtune mount can leave an empty mount directory.
@@ -108,6 +96,16 @@ on post-fs
     start vendor.gralloc-2-0
     exec -- /system/bin/sleep 2
     start vendor.hwcomposer-2-1
+    chown system system /data
+    chmod 0771 /data
+    mkdir /data/dalvik-cache 0771 root root
+    mkdir /data/dalvik-cache/arm 0711 root root
+    mkdir /data/misc 01771 system misc
+    mkdir /data/misc/credstore 0700 credstore credstore
+    mkdir /data/misc/vold 0700 root root
+    mkdir /data/resource-cache 0771 system system
+    mkdir /data/system 0775 system system
+    mkdir /data/tombstones 0771 system system
     chown system system /productinfo
     chmod 0771 /productinfo
 
@@ -474,23 +472,5 @@ on property:ro.config.ksm.support=true
     chmod 0666 /proc/pin_switch/bt_iis_sys_sel/ap_iis0
 
 # Recover from a SurfaceFlinger crash instead of staying black until reboot.
-#
-# android.hardware.graphics.composer@2.1-service accepts exactly one client.
-# When surfaceflinger dies, the legacy SPRD HWC1 blob behind the
-# HWC2On1Adapter never finishes tearing the ComposerClient down, so
-# Composer::waitForClientDestroyedLocked() times out after 1s
-# ("previous client was not destroyed") and every subsequent surfaceflinger
-# hits LOG_ALWAYS_FATAL("failed to create composer client") and aborts --
-# forever, every 5 seconds.  Restarting the composer service hands the new
-# surfaceflinger a clean HAL with no client attached.
 on property:init.svc.surfaceflinger=restarting
     restart vendor.hwcomposer-2-1
-
-# gtel3g: these two properties were a workaround for the GSP wedging after a
-# screen-off/on cycle, which disabled hardware composition and left animations
-# sluggish. The wedge is fixed at the source (pm-scx35.c keeps bit 8 of
-# REG_AP_AHB_AP_SYS_AUTO_SLEEP_CFG set across suspend/resume), so the GSP path is
-# used again and neither property is set here.
-# on property:sys.boot_completed=1
-#     setprop debug.hwc.disable 1
-#     setprop debug.sf.disable_hwc_overlays 1

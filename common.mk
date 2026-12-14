@@ -163,7 +163,8 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # Compile the boot image and system server ahead of time.  Interpreting them
 # is far too slow on a single-core-class SC7730SE, and the RAM saved by
-# quickening does not pay for the jank.
+# quickening does not pay for the jank.  Low-RAM phones keep quicken, which
+# is also smaller on their 1 GB system partition.
 ifneq ($(SCX35_LOW_RAM),true)
 PRODUCT_DEX_PREOPT_BOOT_FLAGS += --compiler-filter=speed
 PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed
@@ -188,10 +189,12 @@ PERMISSIONS_XML_FILES := \
 	frameworks/native/data/etc/android.hardware.camera.autofocus.xml \
 	frameworks/native/data/etc/android.hardware.camera.front.xml \
 	frameworks/native/data/etc/android.software.midi.xml \
+	frameworks/native/data/etc/android.software.app_widgets.xml \
 	packages/wallpapers/LivePicker/android.software.live_wallpaper.xml
 
-ifneq ($(SCX35_LOW_RAM),true)
-PERMISSIONS_XML_FILES += frameworks/native/data/etc/handheld_core_hardware.xml
+ifeq ($(filter go,$(PRODUCT_TYPE))$(filter true,$(SCX35_LOW_RAM)),)
+PERMISSIONS_XML_FILES += \
+	frameworks/native/data/etc/handheld_core_hardware.xml
 endif
 
 PRODUCT_COPY_FILES += \
@@ -201,8 +204,20 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.sys.sdcardfs=true
 
-# Dalvik heap config
-ifneq ($(SCX35_LOW_RAM),true)
+# Inherit Android Go defaults
+ifeq ($(PRODUCT_TYPE),go)
+$(call inherit-product, build/make/target/product/go_defaults.mk)
+# Disable Scudo to use jemalloc (saves ~50-100MB RAM)
+PRODUCT_DISABLE_SCUDO := true
+PRODUCT_PROPERTY_OVERRIDES += \
+	dalvik.vm.heapstartsize=8m \
+	dalvik.vm.heapgrowthlimit=128m \
+	dalvik.vm.heapsize=256m \
+	dalvik.vm.heaptargetutilization=0.75 \
+	dalvik.vm.heapminfree=512k \
+	dalvik.vm.heapmaxfree=8m
+else ifneq ($(SCX35_LOW_RAM),true)
+# Dalvik heap config (low-RAM devices bring their own Go defaults)
 $(call inherit-product, frameworks/native/build/tablet-7in-hdpi-1024-dalvik-heap.mk)
 endif
 
@@ -220,7 +235,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	ro.config.low_ram=true \
 	ro.statsd.enable=false
 
-# Keep ART footprint small without inheriting Android Go memory policy.
 PRODUCT_ALWAYS_PREOPT_EXTRACTED_APK := true
 PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
 PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
