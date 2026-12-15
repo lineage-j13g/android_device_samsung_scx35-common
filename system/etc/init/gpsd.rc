@@ -13,3 +13,6 @@ service gpsd /system/vendor/bin/gpsd -c /system/vendor/etc/gps.xml
     user gps
     group system inet net_raw
     ioprio be 0
+    # gpsd imports SSLv3_client_method (gone from BoringSSL). libgps_shim
+    # provides it; preload it rather than rely only on TARGET_LD_SHIM_LIBS.
+    setenv LD_PRELOAD /system/vendor/lib/libgps_shim.so
