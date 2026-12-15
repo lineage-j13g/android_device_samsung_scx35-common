@@ -108,6 +108,40 @@ Only the three quirks included above are recognized at this point:
     </Decoders>
 
     <Encoders>
+        <!--
+          Hardware encoders (libomx_*enc_hw_sprd.so through libstagefrighthw),
+          dropped by the Preview 2 import. Camera video recording needs an
+          encoder; without these it uses the software ones in mediaswcodec,
+          which are too slow on this SoC. If a hardware encoder fails to
+          allocate, MediaCodecList falls back to the Google ones.
+        -->
+        <MediaCodec name="OMX.sprd.h264.encoder" type="video/avc">
+            <Quirk name="video-controller-check-enable" />
+            <!-- profiles and levels:  ProfileBaseline : Level2 -->
+            <Limit name="size" min="176x144" max="1920x1088" />
+            <Limit name="alignment" value="16x16" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-491520" />
+            <Limit name="bitrate" range="1-40000000" />
+        </MediaCodec>
+        <MediaCodec name="OMX.sprd.mpeg4.encoder" type="video/mp4v-es">
+            <Quirk name="video-controller-check-enable" />
+            <!-- profiles and levels:  Simple Profile : Level5 -->
+            <Limit name="size" min="176x144" max="1920x1088" />
+            <Limit name="alignment" value="16x16" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="12-491520" />
+            <Limit name="bitrate" range="1-40000000" />
+        </MediaCodec>
+        <MediaCodec name="OMX.sprd.h263.encoder" type="video/3gpp">
+            <Quirk name="video-controller-check-enable" />
+            <!-- profiles and levels:  ProfileBaseline : Level70 -->
+            <Limit name="size" min="176x144" max="1920x1088" />
+            <Limit name="alignment" value="16x16" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="12-491520" />
+            <Limit name="bitrate" range="1-40000000" />
+        </MediaCodec>
     </Encoders>
     <Include href="media_codecs_google_video_le.xml" />
     <Include href="media_codecs_google_audio.xml" />
